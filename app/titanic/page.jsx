@@ -48,6 +48,8 @@ export default function TitanicModule() {
 
     try {
       const response = await fetch('https://halfdigit-api.onrender.com/predict-titanic', {
+     // const response = await fetch('http://localhost:8000//predict-titanic', {
+      
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
