@@ -4,6 +4,7 @@ import { Send, Bot, X, MessageCircle, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 export default function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -72,11 +73,21 @@ export default function ChatBot() {
     setMessages(newMessages);
     setQuery('');
     setLoading(true);
+    const history = messages
+      .filter((message) =>
+        (message.role === 'user' || message.role === 'bot') &&
+        typeof message.text === 'string'
+      )
+      .slice(-12)
+      .map((message) => ({
+        role: message.role === 'bot' ? 'assistant' : 'user',
+        content: message.text,
+      }));
 
     try {
       // Toggle URL for Prod/Dev
-      const API_URL = 'https://halfdigit-api.onrender.com/chat-about-me';
-      //const API_URL = 'http://localhost:8000/chat-about-me';
+      //const API_URL = 'https://halfdigit-api.onrender.com/chat-about-me';
+      const API_URL = 'http://localhost:8000/chat-about-me';
 
       const urlParams = new URLSearchParams(window.location.search);
       const source = urlParams.get('utm_source') || 'portfolio_direct';
@@ -84,7 +95,7 @@ export default function ChatBot() {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: query })
+        body: JSON.stringify({ query: query, history: history })
       });
       const data = await res.json();
 
@@ -133,20 +144,21 @@ export default function ChatBot() {
         </div>
 
         {/* Messages Area */}
-        <div className="h-[50vh] sm:h-[400px] overflow-y-auto p-4 space-y-4 bg-slate-50 scrollbar-thin scrollbar-thumb-slate-200">
+        <div className="h-[50vh] sm:h-[400px] overflow-x-hidden overflow-y-auto p-4 space-y-4 bg-slate-50 scrollbar-thin scrollbar-thumb-slate-200">
           {messages.map((msg, idx) => (
             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed shadow-sm ${msg.role === 'user'
+              <div className={`min-w-0 max-w-[85%] break-words [overflow-wrap:anywhere] p-3 rounded-2xl text-sm leading-relaxed shadow-sm ${msg.role === 'user'
                 ? 'bg-blue-600 text-white rounded-br-none'
                 : 'bg-white border border-slate-200 text-slate-700 rounded-bl-none'
                 }`}>
                 {typeof msg.text === 'string' ? (
 
                   <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
                     components={{
                       // Custom styling for Markdown elements to look good in Tailwind
                       strong: ({ node, ...props }) => <span className="font-bold" {...props} />,
-                      a: ({ node, ...props }) => <a className="text-blue-600 underline hover:text-blue-800" target="_blank" rel="noopener noreferrer" {...props} />,
+                      a: ({ node, ...props }) => <a className="text-blue-600 underline hover:text-blue-800 break-all" target="_blank" rel="noopener noreferrer" {...props} />,
                       ul: ({ node, ...props }) => <ul className="list-disc pl-4 space-y-1 my-2" {...props} />,
                       ol: ({ node, ...props }) => <ol className="list-decimal pl-4 space-y-1 my-2" {...props} />,
                       li: ({ node, ...props }) => <li className="pl-1" {...props} />,
