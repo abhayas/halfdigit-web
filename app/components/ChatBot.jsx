@@ -86,8 +86,8 @@ export default function ChatBot() {
 
     try {
       // Toggle URL for Prod/Dev
-      //const API_URL = 'https://halfdigit-api.onrender.com/chat-about-me';
-      const API_URL = 'http://localhost:8000/chat-about-me';
+      const API_URL = 'https://halfdigit-api.onrender.com/chat-about-me';
+      //const API_URL = 'http://localhost:8000/chat-about-me';
 
       const urlParams = new URLSearchParams(window.location.search);
       const source = urlParams.get('utm_source') || 'portfolio_direct';
